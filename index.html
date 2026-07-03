@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mega Shake">
+<meta name="theme-color" content="#14090f" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fdf6f2" media="(prefers-color-scheme: light)">
+<title>Mega Shake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+
+:root{
+  --bg:#14090f; --surface:#1f0f18; --surface2:#2a1420; --border:#3a2230;
+  --text:#f7ede9; --muted:#a9838f; --dim:#5c3c48;
+  --berry:#e8547a; --berry-dim:#5c1f31;
+  --cream:#f5c56b; --cream-dim:#4a3a1c;
+  --leaf:#8fc98a; --leaf-dim:#1f3a20;
+  --milk:#cfd8e6; --milk-dim:#243040;
+  --rule:#f7ede9;
+  --font-display:'Fraunces',Georgia,serif;
+  --font-body:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#fdf6f2; --surface:#ffffff; --surface2:#fbeef0; --border:#f0d9dd;
+    --text:#241119; --muted:#8a6472; --dim:#c9a3ae;
+    --berry:#c9315a; --berry-dim:#fbe0e6;
+    --cream:#b8791f; --cream-dim:#fbedd2;
+    --leaf:#3f7d3c; --leaf-dim:#e3f1e2;
+    --milk:#3a4a5e; --milk-dim:#e8edf3;
+    --rule:#241119;
+  }
+}
+html,body{
+  background:var(--bg); color:var(--text); font-family:var(--font-body);
+  min-height:100vh; max-width:480px; margin:0 auto; overscroll-behavior:none;
+}
+
+.header{padding:max(env(safe-area-inset-top),18px) 18px 14px; border-bottom:1px solid var(--border); position:sticky; top:0; background:var(--bg); z-index:20;}
+.eyebrow{font-size:10px; letter-spacing:3px; color:var(--berry); font-weight:700; margin-bottom:4px; text-transform:uppercase;}
+.h1{font-family:var(--font-display); font-size:28px; font-weight:600; letter-spacing:-0.5px; color:var(--text); line-height:1.05;}
+.h1 em{font-style:italic; color:var(--berry);}
+.sub{font-size:11.5px; color:var(--muted); margin-top:4px;}
+
+.day-row{display:flex; gap:6px; margin-top:12px; overflow-x:auto; scrollbar-width:none;}
+.day-row::-webkit-scrollbar{display:none;}
+.day-pill{flex:0 0 auto; padding:6px 11px; border-radius:99px; border:1px solid var(--border); font-size:10.5px; font-weight:700; letter-spacing:0.5px; cursor:pointer; color:var(--muted); background:var(--surface);}
+.day-pill.active{background:var(--berry); border-color:var(--berry); color:#fff;}
+
+.content{padding:18px 18px 60px;}
+
+.nutrition-panel{background:var(--surface); border:2px solid var(--rule); border-radius:2px; padding:14px 16px 16px; margin-bottom:22px;}
+.np-title{font-family:var(--font-display); font-size:22px; font-weight:700; letter-spacing:-0.3px; padding-bottom:6px; border-bottom:8px solid var(--rule);}
+.np-serving{font-size:10.5px; color:var(--muted); padding:6px 0; border-bottom:1px solid var(--border);}
+.np-row{display:flex; justify-content:space-between; align-items:baseline; padding:9px 0; border-bottom:1px solid var(--border);}
+.np-row:last-child{border-bottom:none;}
+.np-label{font-size:13px; font-weight:600;}
+.np-value{font-family:var(--font-display); font-size:26px; font-weight:700;}
+.np-value.small{font-size:19px;}
+.np-thick{border-bottom:4px solid var(--rule) !important;}
+.np-progress{margin-top:10px;}
+.np-progress-label{display:flex; justify-content:space-between; font-size:10px; color:var(--muted); letter-spacing:0.5px; margin-bottom:5px; text-transform:uppercase; font-weight:700;}
+.np-bar{height:6px; background:var(--surface2); border-radius:99px; overflow:hidden;}
+.np-fill{height:100%; background:var(--berry); border-radius:99px; transition:width 0.3s;}
+
+.section{margin-bottom:22px;}
+.section-head{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:9px;}
+.section-title{font-family:var(--font-display); font-size:15px; font-weight:600; letter-spacing:-0.2px;}
+.section-note{font-size:10px; color:var(--muted); letter-spacing:0.3px;}
+.section-flag{display:inline-block; font-size:9px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; color:var(--berry); background:var(--berry-dim); padding:2px 7px; border-radius:99px; margin-left:6px; vertical-align:middle;}
+
+.row-list{background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden;}
+.row{display:flex; align-items:center; gap:11px; padding:12px 14px; border-bottom:1px solid var(--border); cursor:pointer; user-select:none;}
+.row:last-child{border-bottom:none;}
+.row:active{background:var(--surface2);}
+.row.off{opacity:0.4;}
+
+.check{width:21px; height:21px; border-radius:6px; border:1.5px solid var(--dim); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; transition:all .15s;}
+.check.on{background:var(--berry); border-color:var(--berry); color:#fff;}
+.radio{width:21px; height:21px; border-radius:50%; border:1.5px solid var(--dim); flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s;}
+.radio.on{border-color:var(--berry);}
+.radio.on::after{content:''; width:10px; height:10px; border-radius:50%; background:var(--berry);}
+
+.row-name{flex:1; font-size:13.5px; font-weight:600;}
+.row-macro{font-size:11px; color:var(--muted); font-variant-numeric:tabular-nums; white-space:nowrap;}
+
+.warn{background:var(--cream-dim); border:1px solid var(--cream); border-radius:8px; padding:9px 12px; margin-top:8px; font-size:11px; color:var(--text); line-height:1.5;}
+.warn b{color:var(--cream);}
+.warn.hidden{display:none;}
+
+.egg-card{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px; display:flex; align-items:center; justify-content:space-between;}
+.egg-left{display:flex; align-items:center; gap:10px;}
+.egg-icon{font-size:22px;}
+.egg-label{font-size:13.5px; font-weight:700;}
+.egg-target{font-size:10.5px; color:var(--muted);}
+.egg-controls{display:flex; align-items:center; gap:14px;}
+.egg-btn{width:34px; height:34px; border-radius:50%; border:1.5px solid var(--dim); background:none; color:var(--text); font-size:18px; font-weight:700; display:flex; align-items:center; justify-content:center; cursor:pointer;}
+.egg-btn:active{background:var(--surface2);}
+.egg-count{font-family:var(--font-display); font-size:24px; font-weight:700; min-width:24px; text-align:center;}
+
+.vit-group-label{font-size:9.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--muted); padding:10px 14px 6px;}
+
+.daily-card{background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:16px;}
+.daily-line{display:flex; justify-content:space-between; font-size:12.5px; padding:5px 0;}
+.daily-line b{font-variant-numeric:tabular-nums;}
+.daily-input-row{display:flex; align-items:center; gap:8px; padding:8px 0; border-top:1px dashed var(--border); margin-top:6px;}
+.daily-input-row label{font-size:12.5px; flex:1;}
+.daily-input{width:64px; background:var(--surface2); border:1px solid var(--border); border-radius:7px; color:var(--text); font-size:14px; font-weight:700; text-align:center; padding:6px 4px; font-family:var(--font-body);}
+.daily-total-row{display:flex; justify-content:space-between; align-items:baseline; padding-top:10px; margin-top:6px; border-top:2px solid var(--rule);}
+.daily-total-label{font-size:12.5px; font-weight:700;}
+.daily-total-value{font-family:var(--font-display); font-size:24px; font-weight:700; color:var(--berry);}
+
+.footnote{text-align:center; font-size:10px; color:var(--dim); letter-spacing:1px; margin-top:8px; text-transform:uppercase;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="eyebrow">Daily Fuel</div>
+  <div class="h1">Mega <em>Shake</em></div>
+  <div class="sub">Greens, cherries, and water targets follow your BCT training day. Everything's tappable.</div>
+  <div class="day-row" id="dayRow"></div>
+</div>
+
+<div class="content">
+
+  <div class="nutrition-panel">
+    <div class="np-title">Nutrition Facts</div>
+    <div class="np-serving" id="servingNote">Serving: your mega shake, as built below</div>
+    <div class="np-row np-thick">
+      <span class="np-label">Protein</span>
+      <span class="np-value" id="totalProtein">0g</span>
+    </div>
+    <div class="np-row">
+      <span class="np-label">Calories</span>
+      <span class="np-value small" id="totalCal">0</span>
+    </div>
+    <div class="np-progress">
+      <div class="np-progress-label"><span>Shake toward daily target</span><span id="proteinPct">0%</span></div>
+      <div class="np-bar"><div class="np-fill" id="proteinBar" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Base</div><div class="section-note">constant every day</div></div>
+    <div class="row-list" id="baseList"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Milk</div><div class="section-note">pick one, constant</div></div>
+    <div class="row-list" id="milkList"></div>
+    <div class="warn"><b>Note:</b> coconut milk is protein-light (~1g/cup vs 1% dairy's 8g). Good for an occasional flavor swap, not your everyday base.</div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Greens</div><div class="section-note" id="greensNote">pick one</div></div>
+    <div class="row-list" id="greensList"></div>
+    <div class="warn" id="greensWhy"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Fruit <span class="section-flag">frozen preferred</span></div><div class="section-note">multi-select</div></div>
+    <div class="row-list" id="fruitList"></div>
+    <div class="warn" id="cherryWhy"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Eggs</div><div class="section-note">separate from the shake</div></div>
+    <div class="egg-card">
+      <div class="egg-left">
+        <div class="egg-icon">🥚</div>
+        <div><div class="egg-label">Eggs today</div><div class="egg-target">Default target: 5</div></div>
+      </div>
+      <div class="egg-controls">
+        <button class="egg-btn" onclick="changeEggs(-1)">−</button>
+        <div class="egg-count" id="eggCount">5</div>
+        <button class="egg-btn" onclick="changeEggs(1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Water</div><div class="section-note" id="waterNote">16oz servings</div></div>
+    <div class="egg-card">
+      <div class="egg-left">
+        <div class="egg-icon">💧</div>
+        <div><div class="egg-label" id="waterLabel">0 / 7 servings</div><div class="egg-target" id="waterTargetNote">Training day target: 7</div></div>
+      </div>
+      <div class="egg-controls">
+        <button class="egg-btn" onclick="changeWater(-1)">−</button>
+        <div class="egg-count" id="waterCount">0</div>
+        <button class="egg-btn" onclick="changeWater(1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Vitamin Stack</div></div>
+    <div class="row-list">
+      <div class="vit-group-label">With the shake</div>
+      <div id="vitShakeList"></div>
+      <div class="vit-group-label">Bedtime, separate</div>
+      <div id="vitNightList"></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-head"><div class="section-title">Daily Protein Progress</div></div>
+    <div class="daily-card">
+      <div class="daily-line"><span>Shake</span><b id="dailyShake">0g</b></div>
+      <div class="daily-line"><span>Eggs</span><b id="dailyEggs">0g</b></div>
+      <div class="daily-input-row">
+        <label>Other meals today</label>
+        <input class="daily-input" type="number" id="otherMeals" value="0" min="0" oninput="onOtherInput()">
+        <span style="font-size:12px;color:var(--muted)">g</span>
+      </div>
+      <div class="daily-total-row"><span class="daily-total-label">Total / Target 180g</span><span class="daily-total-value" id="dailyTotal">0g</span></div>
+      <div class="np-progress" style="margin-top:10px"><div class="np-bar"><div class="np-fill" id="dailyBar" style="width:0%"></div></div></div>
+    </div>
+  </div>
+
+  <div class="footnote">greens + cherries follow your selected BCT day · everything else stays put</div>
+</div>
+
+<script>
+// ── BCT day model ─────────────────────────────────────────────
+const DAYS = ['MON','TUE','WED','THU','FRI','SAT','SUN'];
+const WORKOUT_LABEL = {
+  MON:'Strength A', TUE:'Zone 2 Run', WED:'Strength B',
+  THU:'Power + Sprints', FRI:'BCT PT Circuit', SAT:'Long Run', SUN:'Rest'
+};
+// Grounded, not arbitrary: lighter/lower-fiber greens before your two toughest
+// back-to-back days (Thu Power+Sprints, Fri BCT PT), so GI load is lowest right
+// before the hardest sessions. Heavier fibrous greens (kale, chard) go on lower-
+// intensity or rest days, where digestion timing isn't under pressure.
+const GREEN_BY_DAY = {
+  MON:'spinach', TUE:'kale', WED:'spinach', THU:'lettuce',
+  FRI:'lettuce', SAT:'spinach', SUN:'collards'
+};
+// Grounded: tart cherries' anti-inflammatory/recovery effect is timed to training
+// stress, so they default ON specifically for your two hardest consecutive days.
+const CHERRY_DAYS = ['THU','FRI'];
+// Rough baseline: ~half bodyweight (lbs) in oz, more on training days. Rest day
+// (Sun) needs less than every other day, which all involve training in this split.
+const WATER_TARGET_BY_DAY = { MON:7, TUE:7, WED:7, THU:7, FRI:7, SAT:7, SUN:6 };
+
+const todayJS = new Date().getDay();
+const dayMapToIdx = [6,0,1,2,3,4,5]; // Sun=0 in JS -> map to our Mon-first array
+let selectedDay = DAYS[dayMapToIdx[todayJS]];
+
+// ── Ingredient data ────────────────────────────────────────────
+const BASE = [
+  {id:'whey', name:'Whey Protein, 1 scoop', p:30, c:130, on:true},
+  {id:'creatine', name:'Creatine, 5g', p:0, c:0, on:true},
+  {id:'yogurt', name:'Greek Yogurt (Great Value, 5.3oz)', p:13, c:90, on:true},
+  {id:'cottage', name:'Cottage Cheese (Daisy, container)', p:17, c:150, on:true},
+  {id:'oats', name:'Rolled Oats, 1/2 cup dry', p:5, c:150, on:true, flag:'fueling fix'},
+  {id:'chia', name:'Chia Seeds, 1 tbsp', p:2, c:60, on:true},
+];
+const MILK = [
+  {id:'milk1', name:'1% Milk, 1 cup', p:8, c:110},
+  {id:'coconut', name:'Coconut Milk, 1 cup', p:1, c:45},
+  {id:'nomilk', name:'None', p:0, c:0},
+];
+let milkSelected = 'milk1';
+
+const GREENS = [
+  {id:'spinach', name:'Spinach, 1 cup', p:1, c:7},
+  {id:'kale', name:'Kale, 1 cup', p:2, c:33},
+  {id:'lettuce', name:'Romaine / Butter Lettuce', p:0, c:8},
+  {id:'collards', name:'Collard Greens, 1 cup', p:1, c:11},
+];
+let greenSelected = GREEN_BY_DAY[selectedDay];
+let greenManuallySet = false;
+
+const FRUIT_STAPLE = [
+  {id:'straw', name:'Strawberries, 1/2 cup', p:0, c:25, on:true},
+  {id:'blue', name:'Blueberries, 1/2 cup', p:0, c:40, on:true},
+  {id:'banana', name:'Banana, 1', p:1, c:105, on:true},
+  {id:'grapes', name:'Grapes, 1/2 cup', p:0, c:50, on:true},
+  {id:'mango', name:'Mango, 1/2 cup', p:0, c:50, on:false},
+  {id:'pineapple', name:'Pineapple, 1/2 cup', p:0, c:40, on:false},
+  {id:'kiwi', name:'Kiwi, 1', p:1, c:42, on:false},
+  {id:'avocado', name:'Avocado, 1/2', p:1, c:120, on:false, tag:'healthy fat'},
+];
+const CHERRY = {id:'cherries', name:'Tart Cherries, 1/2 cup', p:0, c:45, on:false};
+let cherryManuallySet = false;
+function applyCherryDefault(){ if(!cherryManuallySet){ CHERRY.on = CHERRY_DAYS.includes(selectedDay); } }
+applyCherryDefault();
+const FRUIT = [...FRUIT_STAPLE, CHERRY];
+
+const VIT_SHAKE = [
+  {id:'multi', name:"Nature Made Multi for Him"},
+  {id:'d3k2', name:'Vitamin D3 (+ K2 once transitioned)'},
+  {id:'omega', name:'Nordic Naturals Omega-3'},
+  {id:'calcium', name:'Spring Valley Calcium', note:'optional, likely redundant'},
+];
+const VIT_NIGHT = [{id:'magnesium', name:"Doctor's Best Magnesium Glycinate"}];
+
+// ── Persistence (per real calendar day, not per selectedDay view) ──
+function todayKey(){ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function loadDay(){ try{ const s=localStorage.getItem('shake_'+todayKey()); return s?JSON.parse(s):{}; }catch(e){ return {}; } }
+function saveDay(d){ try{ localStorage.setItem('shake_'+todayKey(), JSON.stringify(d)); }catch(e){} }
+let dayState = Object.assign({eggs:5, water:0, vits:{}, other:0}, loadDay());
+function persist(){ saveDay(dayState); }
+
+// ── Interactions ───────────────────────────────────────────────
+function selectDay(d){
+  selectedDay = d;
+  greenSelected = GREEN_BY_DAY[d];
+  greenManuallySet = false;
+  cherryManuallySet = false;
+  applyCherryDefault();
+  render();
+}
+function toggleBase(id){ BASE.find(x=>x.id===id).on ^= true; render(); }
+function selectMilk(id){ milkSelected=id; render(); }
+function selectGreen(id){ greenSelected=id; greenManuallySet=true; render(); }
+function toggleFruit(id){
+  const it=FRUIT.find(x=>x.id===id);
+  it.on=!it.on;
+  if(id==='cherries') cherryManuallySet=true;
+  render();
+}
+function toggleVit(id){ dayState.vits[id]=!dayState.vits[id]; persist(); render(); }
+function changeEggs(d){ dayState.eggs=Math.max(0,dayState.eggs+d); persist(); render(); }
+function changeWater(d){ dayState.water=Math.max(0,dayState.water+d); persist(); render(); }
+function onOtherInput(){ render(); }
+
+function shakeTotals(){
+  let p=0,c=0;
+  BASE.forEach(i=>{ if(i.on){p+=i.p;c+=i.c;} });
+  const m=MILK.find(x=>x.id===milkSelected); if(m){p+=m.p;c+=m.c;}
+  const g=GREENS.find(x=>x.id===greenSelected); if(g){p+=g.p;c+=g.c;}
+  FRUIT.forEach(i=>{ if(i.on){p+=i.p;c+=i.c;} });
+  return {p,c};
+}
+
+function renderDayRow(){
+  document.getElementById('dayRow').innerHTML = DAYS.map(d=>
+    `<div class="day-pill ${d===selectedDay?'active':''}" onclick="selectDay('${d}')">${d}</div>`
+  ).join('');
+}
+
+function renderToggleList(container, items, kind){
+  container.innerHTML = items.map(it=>{
+    const isOn = kind==='check' ? it.on : (kind==='milk' ? it.id===milkSelected : it.id===greenSelected);
+    const indicator = kind==='check'
+      ? `<div class="check ${isOn?'on':''}">${isOn?'✓':''}</div>`
+      : `<div class="radio ${isOn?'on':''}"></div>`;
+    const flag = it.flag ? `<span class="section-flag">${it.flag}</span>` : '';
+    const fn = kind==='check' ? `toggleBase('${it.id}')` : kind==='milk' ? `selectMilk('${it.id}')` : `selectGreen('${it.id}')`;
+    return `<div class="row ${kind==='check'&&!isOn?'off':''}" onclick="${fn}">${indicator}<div class="row-name">${it.name}${flag}</div><div class="row-macro">${it.p}g · ${it.c}cal</div></div>`;
+  }).join('');
+}
+
+function renderFruitList(){
+  document.getElementById('fruitList').innerHTML = FRUIT.map(it=>{
+    let flag = '';
+    if(it.id==='cherries') flag = '<span class="section-flag">recovery</span>';
+    if(it.tag) flag = `<span class="section-flag">${it.tag}</span>`;
+    return `<div class="row ${!it.on?'off':''}" onclick="toggleFruit('${it.id}')"><div class="check ${it.on?'on':''}">${it.on?'✓':''}</div><div class="row-name">${it.name}${flag}</div><div class="row-macro">${it.p}g · ${it.c}cal</div></div>`;
+  }).join('');
+}
+
+function renderVitList(container, items){
+  container.innerHTML = items.map(it=>{
+    const isOn = !!dayState.vits[it.id];
+    const note = it.note ? `<div style="font-size:10px;color:var(--muted);margin-top:1px">${it.note}</div>` : '';
+    return `<div class="row" onclick="toggleVit('${it.id}')"><div class="check ${isOn?'on':''}">${isOn?'✓':''}</div><div class="row-name">${it.name}${note}</div></div>`;
+  }).join('');
+}
+
+function render(){
+  renderDayRow();
+  document.getElementById('servingNote').textContent = `Serving: ${selectedDay} — ${WORKOUT_LABEL[selectedDay]}`;
+  renderToggleList(document.getElementById('baseList'), BASE, 'check');
+  renderToggleList(document.getElementById('milkList'), MILK, 'milk');
+  renderToggleList(document.getElementById('greensList'), GREENS, 'green');
+  renderFruitList();
+  renderVitList(document.getElementById('vitShakeList'), VIT_SHAKE);
+  renderVitList(document.getElementById('vitNightList'), VIT_NIGHT);
+
+  const isHardDay = CHERRY_DAYS.includes(selectedDay);
+  document.getElementById('greensWhy').innerHTML = greenManuallySet
+    ? `<b>Manually set.</b> Default for ${selectedDay} would be ${GREEN_BY_DAY[selectedDay]}.`
+    : (isHardDay
+        ? `<b>Why lettuce:</b> lightest option, lowest GI load going into ${WORKOUT_LABEL[selectedDay]}.`
+        : `<b>Why ${GREEN_BY_DAY[selectedDay]}:</b> lower-intensity/rest day, good slot for a more fibrous, nutrient-dense green.`);
+  document.getElementById('cherryWhy').innerHTML = isHardDay
+    ? `<b>Cherries defaulted on</b> for ${selectedDay} (${WORKOUT_LABEL[selectedDay]}) — recovery timing, not just variety. Tap to remove if you don't want them today.`
+    : `Cherries default off today. Tap to add anytime, they default on for Thu/Fri specifically for post-training recovery.`;
+
+  const {p,c} = shakeTotals();
+  document.getElementById('totalProtein').textContent = p+'g';
+  document.getElementById('totalCal').textContent = c;
+  const target=180;
+  const shakePct = Math.min(100, Math.round((p/target)*100));
+  document.getElementById('proteinPct').textContent = shakePct+'%';
+  document.getElementById('proteinBar').style.width = shakePct+'%';
+
+  document.getElementById('eggCount').textContent = dayState.eggs;
+  const eggProtein = dayState.eggs*6;
+  document.getElementById('dailyShake').textContent = p+'g';
+  document.getElementById('dailyEggs').textContent = eggProtein+'g ('+dayState.eggs+' × 6g)';
+
+  const waterTarget = WATER_TARGET_BY_DAY[selectedDay];
+  document.getElementById('waterCount').textContent = dayState.water;
+  document.getElementById('waterLabel').textContent = `${dayState.water} / ${waterTarget} servings`;
+  document.getElementById('waterTargetNote').textContent = `${selectedDay} target: ${waterTarget} × 16oz`;
+
+  const other = parseInt(document.getElementById('otherMeals').value)||0;
+  dayState.other = other;
+  const dailyTotal = p+eggProtein+other;
+  document.getElementById('dailyTotal').textContent = dailyTotal+'g';
+  document.getElementById('dailyBar').style.width = Math.min(100, Math.round((dailyTotal/target)*100))+'%';
+  persist();
+}
+
+document.getElementById('otherMeals').value = dayState.other || 0;
+render();
+</script>
+</body>
+</html>
